@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Extraction en Cosmétique — L2 Chimie</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream:#F7F3EC; --cream-warm:#EFE8D8; --cream-deep:#E4D9C4;
+  --matcha:#5C7A4E; --matcha-light:#7A9E69; --matcha-pale:#B8CEAC;
+  --sage:#8FA882; --gold:#B8965A; --gold-light:#D4AF78;
+  --terracotta:#B05F3C; --umber:#6B4F3A;
+  --ink:#2C3320; --text-mid:#5A5A45; --text-muted:#8A8A70;
+  --card:rgba(255,255,255,0.65); --card-border:rgba(92,122,78,0.18);
+  --card-shadow:0 4px 20px rgba(44,51,32,0.08); --divider:rgba(92,122,78,0.15);
+}
+
+/* ─── RESET ─────────────────────────────────────────────── */
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { font-family:'Outfit',sans-serif; color:var(--ink); background:var(--cream); }
+
+/* ─── SCROLL SLIDES ─────────────────────────────────────── */
+.slide {
+  width:100vw; height:100vh; min-height:100vh;
+  position:relative; overflow:hidden;
+  background:var(--cream);
+  display:flex;
+}
+
+/* ─── PRINT ─────────────────────────────────────────────── */
+@media print {
+  @page { size:A4 landscape; margin:0; }
+  html, body { width:297mm; height:210mm; }
+  .slide {
+    width:297mm; height:210mm; min-height:210mm; max-height:210mm;
+    page-break-after:always; break-after:page;
+    overflow:hidden;
+  }
+  .slide:last-child { page-break-after:avoid; break-after:avoid; }
+  * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
+}
+
+/* ─── TWO-COLUMN LAYOUT ─────────────────────────────────── */
+/* Used by most slides: left text | right big diagram */
+.slide-2col {
+  display:grid;
+  grid-template-columns:42% 58%;
+  height:100%;
+  width:100%;
+}
+.col-text {
+  display:flex; flex-direction:column; gap:14px;
+  padding:38px 36px 38px 52px;
+  justify-content:center;
+  overflow:hidden;
+}
+.col-diag {
+  display:flex; flex-direction:column;
+  padding:24px 28px 24px 0;
+  height:100%;
+}
+.col-diag .diag-card {
+  flex:1; display:flex; flex-direction:column;
+  background:var(--card); border:1px solid var(--card-border);
+  border-radius:16px; padding:18px 20px;
+  box-shadow:var(--card-shadow); overflow:hidden;
+  min-height:0;
+}
+.col-diag .diag-card svg {
+  flex:1; width:100%; min-height:0; display:block;
+}
+
+/* ─── SHARED COMPONENTS ─────────────────────────────────── */
+.tag {
+  font-family:'DM Mono',monospace; font-size:12px;
+  letter-spacing:3px; text-transform:uppercase; color:var(--matcha);
+}
+.tag.orange { color:var(--terracotta); }
+.tag.gold { color:var(--gold); }
+
+.htitle {
+  font-family:'Cormorant Garamond',serif;
+  font-weight:600; color:var(--ink); line-height:1.1;
+}
+
+.diag-label {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:2px;
+  text-transform:uppercase; color:var(--matcha);
+  margin-bottom:10px; text-align:center; flex-shrink:0;
+}
+.diag-label.orange { color:var(--terracotta); }
+
+.formula {
+  font-family:'DM Mono',monospace; font-size:20px; color:var(--matcha);
+  text-align:center; padding:12px 18px;
+  background:rgba(92,122,78,0.07); border:1px solid rgba(92,122,78,0.2);
+  border-left:4px solid var(--matcha); border-radius:8px;
+}
+.formula.orange {
+  color:var(--terracotta); background:rgba(176,95,60,0.06);
+  border-color:rgba(176,95,60,0.18); border-left-color:var(--terracotta);
+}
+
+.info { font-size:21px; color:var(--text-mid); line-height:1.65; }
+.info strong { color:var(--ink); font-weight:600; }
+
+.pill {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:7px 18px; border-radius:20px; font-size:17px; font-weight:500;
+}
+.pill.green { background:rgba(92,122,78,0.1); border:1px solid rgba(92,122,78,0.25); color:var(--matcha); }
+.pill.orange { background:rgba(176,95,60,0.08); border:1px solid rgba(176,95,60,0.2); color:var(--terracotta); }
+.pill.gold { background:rgba(184,150,90,0.1); border:1px solid rgba(184,150,90,0.25); color:var(--gold); }
+
+.snum {
+  position:absolute; top:14px; right:18px;
+  font-family:'DM Mono',monospace; font-size:10px;
+  color:var(--text-muted); letter-spacing:2px; opacity:0.5;
+}
+
+.step-list { display:flex; flex-direction:column; gap:10px; }
+.step-item {
+  display:flex; gap:12px; align-items:flex-start;
+  padding:12px 14px; background:var(--card);
+  border:1px solid var(--card-border); border-radius:10px;
+}
+.step-num {
+  width:28px; height:28px; border-radius:50%;
+  background:var(--matcha); color:var(--cream);
+  font-family:'DM Mono',monospace; font-size:13px;
+  display:flex; align-items:center; justify-content:center; flex-shrink:0;
+}
+.step-item h4 { font-size:18px; font-weight:600; color:var(--ink); margin-bottom:2px; }
+.step-item p { font-size:15px; color:var(--text-muted); line-height:1.45; }
+
+.note-box {
+  padding:13px 16px; border-radius:10px;
+  background:rgba(92,122,78,0.07); border:1px solid rgba(92,122,78,0.2);
+}
+.note-box.orange {
+  background:rgba(176,95,60,0.07); border-color:rgba(176,95,60,0.2);
+}
+.note-box-label {
+  font-family:'DM Mono',monospace; font-size:9px; letter-spacing:2px;
+  text-transform:uppercase; color:var(--matcha); margin-bottom:5px;
+}
+.note-box-label.orange { color:var(--terracotta); }
+.note-box p { font-size:19px; color:var(--text-mid); line-height:1.5; }
+
+.spec-row { display:flex; gap:10px; }
+.spec-chip {
+  flex:1; background:var(--card); border:1px solid var(--card-border);
+  border-radius:10px; padding:12px 14px; text-align:center;
+}
+.spec-chip .val { font-family:'DM Mono',monospace; font-size:24px; color:var(--matcha); font-weight:500; }
+.spec-chip .key { font-size:10px; color:var(--text-muted); margin-top:3px; letter-spacing:1px; text-transform:uppercase; }
+
+.prop-list { display:flex; flex-direction:column; gap:9px; }
+.prop-item {
+  padding:11px 14px; background:var(--card);
+  border:1px solid var(--card-border); border-radius:9px;
+  font-size:19px; color:var(--text-mid); line-height:1.4;
+}
+.prop-item strong { color:var(--ink); }
+
+.plan-list { display:flex; flex-direction:column; gap:14px; }
+.plan-item {
+  display:flex; align-items:flex-start; gap:22px;
+  padding:20px 26px; border-radius:12px;
+  background:var(--card); border:1px solid var(--card-border);
+  box-shadow:var(--card-shadow); position:relative; overflow:hidden;
+}
+.plan-item::before {
+  content:''; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:4px 0 0 4px;
+}
+.plan-item:nth-child(1)::before { background:var(--matcha); }
+.plan-item:nth-child(2)::before { background:var(--gold); }
+.plan-item:nth-child(3)::before { background:var(--terracotta); }
+.plan-num { font-family:'Cormorant Garamond',serif; font-size:40px; font-weight:700; line-height:1; min-width:36px; }
+.plan-item:nth-child(1) .plan-num { color:var(--matcha); }
+.plan-item:nth-child(2) .plan-num { color:var(--gold); }
+.plan-item:nth-child(3) .plan-num { color:var(--terracotta); }
+.plan-content h3 { font-size:21px; font-weight:600; color:var(--ink); margin-bottom:4px; }
+.plan-content p { font-size:15px; color:var(--text-muted); }
+
+.compare-grid { display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:stretch; }
+.compare-col { border-radius:12px; padding:20px 22px; }
+.compare-col.left { background:rgba(92,122,78,0.07); border:1px solid rgba(92,122,78,0.25); }
+.compare-col.right { background:rgba(184,150,90,0.07); border:1px solid rgba(184,150,90,0.25); }
+.compare-col h3 { font-size:11px; font-family:'DM Mono',monospace; letter-spacing:2px; text-transform:uppercase; margin-bottom:14px; padding-bottom:9px; border-bottom:1px solid; }
+.compare-col.left h3 { color:var(--matcha); border-color:rgba(92,122,78,0.25); }
+.compare-col.right h3 { color:var(--gold); border-color:rgba(184,150,90,0.25); }
+.compare-item { display:flex; align-items:center; gap:11px; margin-bottom:12px; font-size:19px; color:var(--text-mid); }
+.vs-circle {
+  width:52px; height:52px; border-radius:50%; background:var(--cream-deep);
+  border:2px solid var(--matcha-pale); display:flex; align-items:center; justify-content:center;
+  font-family:'DM Mono',monospace; font-weight:700; font-size:12px; color:var(--text-muted);
+  align-self:center; flex-shrink:0;
+}
+.badge-ok {
+  margin-top:10px; padding:9px 13px; border-radius:8px;
+  font-size:17px; font-weight:600; display:flex; align-items:center; gap:7px;
+}
+.badge-ok.ok { background:rgba(92,122,78,0.12); color:var(--matcha); border:1px solid rgba(92,122,78,0.25); }
+.badge-ok.no { background:rgba(176,95,60,0.08); color:var(--terracotta); border:1px solid rgba(176,95,60,0.2); }
+
+.bar-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.bar-card {
+  background:var(--card); border:1px solid var(--card-border);
+  border-radius:12px; padding:18px 20px; box-shadow:var(--card-shadow);
+}
+.bar-title { font-family:'DM Mono',monospace; font-size:11px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:12px; }
+.bar-title.hd { color:var(--terracotta); } .bar-title.co2 { color:var(--matcha); }
+.bar-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+.bar-label { font-size:14px; width:78px; color:var(--text-muted); }
+.bar-track { flex:1; height:26px; background:rgba(44,51,32,0.06); border-radius:5px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:5px; display:flex; align-items:center; padding-left:9px; font-size:12px; font-weight:700; font-family:'DM Mono',monospace; color:white; }
+.bar-card.hd .bar-fill { background:linear-gradient(to right,#8B3A1E,var(--terracotta)); }
+.bar-card.co2 .bar-fill { background:linear-gradient(to right,var(--matcha),var(--matcha-light)); }
+
+.kpi-row { display:flex; gap:12px; }
+.kpi { flex:1; background:var(--card); border:1px solid var(--card-border); border-radius:10px; padding:12px; text-align:center; }
+.kpi .kv { font-family:'DM Mono',monospace; font-size:24px; font-weight:500; }
+.kpi .kk { font-size:11px; color:var(--text-muted); margin-top:3px; text-transform:uppercase; letter-spacing:1px; }
+
+.quad-list { display:flex; flex-direction:column; gap:9px; }
+.quad-item { display:flex; gap:12px; align-items:flex-start; padding:11px 13px; background:var(--card); border:1px solid var(--card-border); border-radius:10px; }
+.quad-lbl { font-family:'DM Mono',monospace; font-size:17px; font-weight:700; color:var(--matcha); min-width:28px; }
+.quad-desc h4 { font-size:18px; font-weight:600; color:var(--ink); margin-bottom:2px; }
+.quad-desc p { font-size:14px; color:var(--text-muted); }
+
+.des-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.des-card {
+  background:var(--card); border:1px solid var(--card-border); border-radius:12px;
+  padding:22px 12px; display:flex; flex-direction:column; align-items:center;
+  gap:8px; text-align:center; box-shadow:var(--card-shadow); position:relative; overflow:hidden;
+}
+.des-card::after { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:3px; }
+.des-card:nth-child(1)::after { background:var(--matcha); }
+.des-card:nth-child(2)::after { background:var(--gold); }
+.des-card:nth-child(3)::after { background:var(--terracotta); }
+.des-card:nth-child(4)::after { background:var(--sage); }
+.des-card .di { font-size:28px; }
+.des-card .dv { font-family:'DM Mono',monospace; font-size:22px; font-weight:500; }
+.des-card:nth-child(1) .dv { color:var(--matcha); }
+.des-card:nth-child(2) .dv { color:var(--gold); }
+.des-card:nth-child(3) .dv { color:var(--terracotta); }
+.des-card:nth-child(4) .dv { color:var(--sage); }
+.des-card .dt { font-size:14px; font-weight:600; color:var(--ink); line-height:1.3; }
+
+/* ── Solvent molecule boxes with embedded SVG ── */
+.solv-pair { display:grid; grid-template-columns:1fr 1fr; gap:14px; height:100%; }
+.solv-card {
+  border-radius:14px; padding:20px 18px;
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  text-align:center; height:100%;
+}
+.solv-card.ap { background:rgba(92,122,78,0.07); border:1px solid rgba(92,122,78,0.22); }
+.solv-card.po { background:rgba(184,150,90,0.07); border:1px solid rgba(184,150,90,0.22); }
+.solv-label { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:700; }
+.solv-card.ap .solv-label { color:var(--matcha); }
+.solv-card.po .solv-label { color:var(--gold); }
+.solv-detail { font-family:'DM Mono',monospace; font-size:14px; color:var(--text-muted); }
+.solv-note { font-size:15px; padding:8px 11px; border-radius:8px; line-height:1.4; font-weight:600; }
+.solv-card.ap .solv-note { background:rgba(92,122,78,0.12); color:var(--matcha); }
+.solv-card.po .solv-note { background:rgba(184,150,90,0.12); color:var(--gold); }
+.solv-mol-svg { flex:1; width:100%; min-height:0; display:block; }
+
+/* ── Concl ── */
+.concl-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; width:100%; max-width:1000px; }
+.concl-item { background:rgba(255,255,255,0.68); border:1px solid var(--card-border); border-radius:14px; padding:26px 18px; text-align:center; box-shadow:var(--card-shadow); }
+.concl-item .ci-icon { font-size:30px; margin-bottom:10px; }
+.concl-item .ci-title { font-size:21px; font-weight:600; color:var(--ink); margin-bottom:7px; }
+.concl-item .ci-text { font-size:16px; color:var(--text-muted); line-height:1.55; }
+
+/* ── Sources ── */
+.src-title { font-family:'Cormorant Garamond',serif; font-size:50px; font-weight:600; color:var(--ink); }
+.src-title span { color:var(--matcha); }
+.src-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.src-sec-title { font-family:'DM Mono',monospace; font-size:9px; letter-spacing:2.5px; color:var(--terracotta); text-transform:uppercase; padding-bottom:7px; border-bottom:1px solid var(--divider); margin-bottom:8px; }
+.src-item { background:var(--card); border:1px solid var(--card-border); border-radius:9px; padding:10px 13px; font-size:14px; color:var(--text-mid); line-height:1.5; margin-bottom:8px; }
+.src-item strong { color:var(--ink); display:block; margin-bottom:2px; font-size:15px; }
+.src-item em { color:var(--text-muted); font-size:12px; }
+
+/* ── Scroll animation ── */
+.slide .an { opacity:0; transform:translateY(10px); transition:opacity .5s ease, transform .5s ease; }
+.slide.in-view .an { opacity:1; transform:none; }
+.slide.in-view .an:nth-child(1) { transition-delay:0s; }
+.slide.in-view .an:nth-child(2) { transition-delay:.07s; }
+.slide.in-view .an:nth-child(3) { transition-delay:.14s; }
+.slide.in-view .an:nth-child(4) { transition-delay:.21s; }
+.slide.in-view .an:nth-child(5) { transition-delay:.28s; }
+.slide.in-view .an:nth-child(6) { transition-delay:.35s; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     S1 — PAGE DE GARDE
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s1" style="background:linear-gradient(150deg,var(--cream) 0%,var(--cream-warm) 65%,#ddd5c0 100%);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:52px 80px;gap:16px;">
+  <!-- Déco -->
+  <div style="position:absolute;opacity:.05;font-size:280px;top:-50px;left:-50px;transform:rotate(-20deg);pointer-events:none;line-height:1;">🌿</div>
+  <div style="position:absolute;opacity:.05;font-size:280px;bottom:-70px;right:-50px;transform:rotate(160deg);pointer-events:none;line-height:1;">🌿</div>
+
+  <div class="an" style="position:absolute;top:24px;right:36px;">
+    <img src="data:image/png;base64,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" alt="Faculté des Sciences et Techniques — UJM" style="height:86px;width:auto;"/>
+  </div>
+
+  <h1 class="an" style="font-family:'Cormorant Garamond',serif;font-size:clamp(72px,8vw,108px);font-weight:300;color:var(--ink);line-height:1.03;letter-spacing:-2px;">
+    L'Extraction<br><em style="color:var(--matcha);font-weight:600;font-style:italic;">en Cosmétique</em>
+  </h1>
+
+  <p class="an" style="font-family:'Cormorant Garamond',serif;font-size:21px;color:var(--text-mid);font-style:italic;line-height:1.6;max-width:740px;">
+    Impact thermodynamique et physico-chimique des procédés d'extraction<br>sur le profil moléculaire et la sécurité sanitaire des huiles essentielles
+  </p>
+
+  <div class="an" style="width:60px;height:2px;background:var(--matcha-pale);border-radius:2px;"></div>
+
+  <div class="an" style="font-family:'DM Mono',monospace;font-size:14px;letter-spacing:2px;color:var(--text-muted);">
+    SALHI Yassmin &nbsp;·&nbsp; GHAROUAT Soumeya
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S2 — INTRODUCTION
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s2" style="background:linear-gradient(135deg,var(--cream-warm) 0%,var(--cream) 100%);flex-direction:column;padding:44px 68px;justify-content:center;gap:18px;">
+  <div class="snum">02 / 17</div>
+  <div class="an tag">Introduction</div>
+  <h2 class="an htitle" style="font-size:48px;">Contexte &amp; Problématique</h2>
+  <div class="an" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+    <div style="background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:18px 20px;box-shadow:var(--card-shadow);">
+      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--matcha);margin-bottom:8px;">Définition</div>
+      <p class="info">Une HE = <strong>mélange complexe</strong> de métabolites secondaires volatils<br>(terpènes, terpénoïdes, composés aromatiques)</p>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--card-border);border-radius:12px;padding:18px 20px;box-shadow:var(--card-shadow);">
+      <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--matcha);margin-bottom:8px;">Enjeu cosmétique</div>
+      <p class="info">Principes actifs à part entière → deux impératifs <strong>absolus</strong></p>
+    </div>
+  </div>
+  <div class="an" style="display:flex;gap:12px;">
+    <div style="flex:1;background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--card-shadow);">
+      <span style="font-size:26px;flex-shrink:0;">🧬</span>
+      <p style="font-size:20px;font-weight:600;color:var(--ink);">Intégrité du profil chimique → efficacité</p>
+    </div>
+    <div style="flex:1;background:var(--card);border:1px solid var(--card-border);border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--card-shadow);">
+      <span style="font-size:26px;flex-shrink:0;">🛡️</span>
+      <p style="font-size:20px;font-weight:600;color:var(--ink);">Pureté totale → sécurité sanitaire</p>
+    </div>
+  </div>
+  <div class="an" style="background:rgba(255,255,255,0.78);border:1px solid var(--card-border);border-radius:13px;padding:20px 30px;position:relative;box-shadow:var(--card-shadow);">
+    <div style="position:absolute;top:-11px;left:24px;background:var(--cream-warm);padding:0 10px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:3px;color:var(--matcha);text-transform:uppercase;">Problématique</div>
+    <p style="font-size:20px;color:var(--text-mid);font-style:italic;line-height:1.75;">Comment le choix du procédé d'extraction et les propriétés du solvant influencent-ils <strong style="color:var(--ink);font-style:normal;font-weight:700;">la qualité chimique</strong> et <strong style="color:var(--ink);font-style:normal;font-weight:700;">la sécurité sanitaire</strong> des huiles essentielles utilisées en cosmétique&nbsp;?</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S3 — SOMMAIRE
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s3" style="flex-direction:column;padding:50px 80px;justify-content:center;gap:22px;">
+  <div class="snum">03 / 17</div>
+  <div class="an tag">Plan de l'exposé</div>
+  <h2 class="an htitle" style="font-size:62px;margin-bottom:4px;">Sommaire</h2>
+  <div class="plan-list an">
+    <div class="plan-item">
+      <div class="plan-num">I</div>
+      <div class="plan-content"><h3>Physico-chimie des procédés d'extraction</h3><p>Hydrodistillation · Solvants organiques · CO₂ supercritique</p></div>
+    </div>
+    <div class="plan-item">
+      <div class="plan-num">II</div>
+      <div class="plan-content"><h3>Preuves analytiques — chromatographie</h3><p>GC-MS · Indices de Kovats · Profil de <em>Lavandula officinalis</em></p></div>
+    </div>
+    <div class="plan-item">
+      <div class="plan-num">III</div>
+      <div class="plan-content"><h3>Enjeux sanitaires &amp; innovations vertes</h3><p>Effet de matrice · LC-MS/MS triple quadripôle · Solvants Eutectiques Profonds (DES)</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S4 — CADRE RÉGLEMENTAIRE
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s4" style="flex-direction:column;padding:42px 68px;justify-content:center;gap:16px;">
+  <div class="snum">04 / 17</div>
+  <div class="an tag">I — Cadre réglementaire</div>
+  <h2 class="an htitle" style="font-size:50px;margin-bottom:4px;">Pharmacopée Européenne</h2>
+  <p class="an" style="font-size:20px;color:var(--text-mid);">Le procédé physico-chimique d'obtention <strong style="color:var(--ink);">dicte l'appellation légale</strong>.</p>
+  <div class="compare-grid an">
+    <div class="compare-col left">
+      <h3>Huile Essentielle</h3>
+      <div class="compare-item"><span style="font-size:20px;flex-shrink:0;">💧</span>Entraînement à la vapeur</div>
+      <div class="compare-item"><span style="font-size:20px;flex-shrink:0;">🔥</span>Distillation sèche</div>
+      <div class="compare-item"><span style="font-size:20px;flex-shrink:0;">⚙️</span>Expression mécanique</div>
+      <div class="badge-ok ok">✓ Appellation réglementée</div>
+    </div>
+    <div class="vs-circle">VS</div>
+    <div class="compare-col right">
+      <h3>Extrait Naturel</h3>
+      <div class="compare-item"><span style="font-size:20px;flex-shrink:0;">🧪</span>Solvants organiques (hexane, EtOH)</div>
+      <div class="compare-item"><span style="font-size:20px;flex-shrink:0;">⚗️</span>CO₂ supercritique</div>
+      <div class="compare-item" style="font-size:17px;color:var(--text-muted);font-style:italic;">Concrètes · Absolues · Résinoïdes</div>
+      <div class="badge-ok no">✗ Appellation "Extrait"</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S5 — HYDRODISTILLATION
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s5">
+  <div class="snum">05 / 17</div>
+  <div class="slide-2col">
+    <div class="col-text an">
+      <div class="tag">I.1 — Hydrodistillation</div>
+      <h2 class="htitle" style="font-size:42px;">Mélange hétéroazéotropique</h2>
+      <p class="info"><strong>Système binaire</strong> non miscible · Loi de Dalton :</p>
+      <div class="formula">P<sub>tot</sub> = P°<sub>eau</sub> + P°<sub>huile</sub></div>
+      <p class="info">Ébullition à <strong>~97°C</strong> — composés lourds (T<sub>éb</sub>&gt;250°C) vaporisés</p>
+      <div class="note-box">
+        <div class="note-box-label">✓ Avantage</div>
+        <p>Extraction des volatils sans solvant chimique</p>
+      </div>
+      <div class="note-box orange">
+        <div class="note-box-label orange">⚠ Limite</div>
+        <p>Hydrolyse des esters · Oxydation thermique · Artefacts</p>
+      </div>
+    </div>
+    <div class="col-diag an">
+      <div class="diag-card">
+        <div class="diag-label">Schéma — Hydrodistillation</div>
+        <svg viewBox="0 0 380 310" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          <path d="M78,172 Q56,228 78,256 Q112,272 146,256 Q168,228 146,172 L138,124 L86,124 Z" fill="rgba(92,122,78,0.12)" stroke="#5C7A4E" stroke-width="2.2"/>
+          <rect x="96" y="84" width="30" height="42" rx="4" fill="rgba(92,122,78,0.1)" stroke="#5C7A4E" stroke-width="2.2"/>
+          <path d="M62,244 Q78,258 112,262 Q146,258 162,244" fill="rgba(92,122,78,0.22)"/>
+          <ellipse cx="112" cy="282" rx="18" ry="6" fill="rgba(176,95,60,0.12)"/>
+          <path d="M103,280 Q108,262 112,270 Q116,262 121,280" fill="#D4AF78" opacity="0.9"/>
+          <path d="M107,280 Q110,268 112,274 Q114,268 117,280" fill="#B05F3C" opacity="0.92"/>
+          <text x="112" y="300" text-anchor="middle" fill="#8A8A70" font-size="12" font-family="Outfit">Chaleur (Δ)</text>
+          <text x="112" y="228" text-anchor="middle" fill="#5C7A4E" font-size="12" font-family="DM Mono">H₂O + plante</text>
+          <text x="112" y="246" text-anchor="middle" fill="#5C7A4E" font-size="12" font-family="DM Mono">≈ 97°C</text>
+          <path d="M112,122 L112,84 L128,84 L128,46 Q194,46 220,46 L220,110" fill="none" stroke="#5C7A4E" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="190" y="32" width="80" height="82" rx="10" fill="rgba(184,150,90,0.08)" stroke="rgba(184,150,90,0.3)" stroke-width="1.5" stroke-dasharray="4"/>
+          <text x="230" y="70" text-anchor="middle" fill="#B8965A" font-size="12" font-family="Outfit">Condenseur</text>
+          <text x="230" y="85" text-anchor="middle" fill="#B8965A" font-size="12" font-family="Outfit">(eau froide)</text>
+          <line x1="220" y1="112" x2="270" y2="112" stroke="#5C7A4E" stroke-width="5" stroke-linecap="round"/>
+          <path d="M272,152 Q258,190 272,212 Q294,228 312,212 Q330,190 316,152 L312,128 L276,128 Z" fill="rgba(184,150,90,0.12)" stroke="#B8965A" stroke-width="2.2"/>
+          <rect x="280" y="102" width="24" height="28" rx="3" fill="rgba(184,150,90,0.1)" stroke="#B8965A" stroke-width="2.2"/>
+          <path d="M260,200 Q272,214 294,216 Q316,214 328,200" fill="rgba(184,150,90,0.42)"/>
+          <path d="M261,205 Q272,218 294,220 Q316,218 327,205" fill="rgba(92,122,78,0.3)"/>
+          <text x="294" y="197" text-anchor="middle" fill="#B8965A" font-size="11" font-family="DM Mono">HE</text>
+          <text x="294" y="213" text-anchor="middle" fill="#5C7A4E" font-size="11" font-family="DM Mono">H₂O</text>
+          <text x="294" y="234" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="Outfit">Distillat</text>
+          <circle cx="100" cy="162" r="3" fill="rgba(92,122,78,0.4)"><animate attributeName="cy" values="162;130" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="1.8s" repeatCount="indefinite"/></circle>
+          <circle cx="118" cy="168" r="2.5" fill="rgba(92,122,78,0.4)"><animate attributeName="cy" values="168;136" dur="2.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.7;0" dur="2.2s" repeatCount="indefinite"/></circle>
+          <rect x="14" y="8" width="190" height="26" rx="5" fill="rgba(92,122,78,0.07)" stroke="rgba(92,122,78,0.2)"/>
+          <text x="109" y="25" text-anchor="middle" fill="#5C7A4E" font-size="13" font-family="DM Mono">P_tot = P°_eau + P°_huile</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S6 — DÉGRADATION THERMIQUE
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="snum">06 / 17</div>
+  <div class="slide-2col">
+    <div class="col-text an">
+      <div class="tag orange">I.1 — Limite thermique</div>
+      <h2 class="htitle" style="font-size:42px;">Artefact : <em style="color:var(--terracotta);">Camomille</em></h2>
+      <div style="background:rgba(176,95,60,0.06);border:1px solid rgba(176,95,60,0.2);border-radius:12px;padding:14px 18px;">
+        <div style="font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--terracotta);text-transform:uppercase;margin-bottom:10px;">Réaction artefactuelle</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="background:rgba(247,243,236,0.9);border:1px solid var(--divider);border-radius:9px;padding:10px 14px;text-align:center;flex-shrink:0;">
+            <div style="font-size:17px;font-weight:600;color:var(--ink);">Matricine</div>
+            <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text-muted);">plante fraîche</div>
+          </div>
+          <div style="text-align:center;flex-shrink:0;">
+            <div style="font-size:22px;color:var(--text-muted);">→</div>
+            <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--terracotta);">H₂O + Δ</div>
+          </div>
+          <div style="background:rgba(176,95,60,0.08);border:1px solid rgba(176,95,60,0.2);border-radius:9px;padding:10px 14px;text-align:center;flex-shrink:0;">
+            <div style="font-size:17px;font-weight:600;color:var(--terracotta);">Chamazulène</div>
+            <div style="font-size:12px;color:var(--terracotta);">⚠ Absent de la plante</div>
+          </div>
+        </div>
+      </div>
+      <div class="formula orange" style="font-size:19px;">−65% acétate de linalyle en 6 h</div>
+      <p class="info">H₂O en tant que <strong>réactif</strong> → profil moléculaire falsifié</p>
+      <div class="pill orange" style="align-self:flex-start;">Ester → Alcool + Acide</div>
+    </div>
+    <div class="col-diag an">
+      <div class="diag-card">
+        <div class="diag-label orange">Acétate de linalyle — Dégradation</div>
+        <svg viewBox="0 0 360 260" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          <line x1="38" y1="12" x2="38" y2="210" stroke="rgba(44,51,32,0.15)" stroke-width="1.5"/>
+          <line x1="38" y1="210" x2="346" y2="210" stroke="rgba(44,51,32,0.15)" stroke-width="1.5"/>
+          <line x1="38" y1="172" x2="346" y2="172" stroke="rgba(44,51,32,0.04)" stroke-width="1"/>
+          <line x1="38" y1="134" x2="346" y2="134" stroke="rgba(44,51,32,0.04)" stroke-width="1"/>
+          <line x1="38" y1="96" x2="346" y2="96" stroke="rgba(44,51,32,0.04)" stroke-width="1"/>
+          <text x="30" y="213" text-anchor="end" fill="#8A8A70" font-size="11" font-family="DM Mono">0%</text>
+          <text x="30" y="175" text-anchor="end" fill="#8A8A70" font-size="11" font-family="DM Mono">30%</text>
+          <text x="30" y="137" text-anchor="end" fill="#8A8A70" font-size="11" font-family="DM Mono">60%</text>
+          <text x="30" y="99" text-anchor="end" fill="#8A8A70" font-size="11" font-family="DM Mono">80%</text>
+          <text x="30" y="18" fill="#8A8A70" font-size="11" font-family="DM Mono">100%</text>
+          <text x="100" y="228" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="DM Mono">1h</text>
+          <text x="162" y="228" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="DM Mono">2h</text>
+          <text x="224" y="228" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="DM Mono">3h</text>
+          <text x="286" y="228" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="DM Mono">4h</text>
+          <text x="340" y="228" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="DM Mono">5h</text>
+          <polygon points="38,16 100,46 162,82 224,120 286,162 340,192 340,210 38,210" fill="rgba(176,95,60,0.08)"/>
+          <polyline points="38,16 100,46 162,82 224,120 286,162 340,192" fill="none" stroke="#B05F3C" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="38" cy="16" r="6" fill="#B05F3C"/>
+          <circle cx="100" cy="46" r="6" fill="#B05F3C"/>
+          <circle cx="162" cy="82" r="6" fill="#B05F3C"/>
+          <circle cx="224" cy="120" r="6" fill="#B05F3C"/>
+          <circle cx="286" cy="162" r="6" fill="#B05F3C"/>
+          <circle cx="340" cy="192" r="6" fill="#B05F3C"/>
+          <text x="192" y="248" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="Outfit">Temps de chauffage (heures)</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S7 — SOLVANTS ORGANIQUES (pleine largeur, centré)
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s7" style="flex-direction:column;padding:36px 72px;justify-content:flex-start;gap:0;">
+  <div class="snum">07 / 17</div>
+
+  <!-- TITRE EN HAUT -->
+  <div class="an" style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:20px;">
+    <div>
+      <div class="tag gold">I.2 — Solvants organiques</div>
+      <h2 class="htitle" style="font-size:52px;margin-top:4px;">Affinité moléculaire</h2>
+    </div>
+    <div style="text-align:right;font-family:'DM Mono',monospace;font-size:14px;color:var(--text-muted);line-height:1.8;padding-bottom:6px;">
+      μ = moment dipolaire (D)<br>ε = constante diélectrique
+    </div>
+  </div>
+
+  <!-- DEUX CARTES CENTRÉES -->
+  <div class="an" style="display:grid;grid-template-columns:1fr 1fr;gap:28px;flex:1;max-width:960px;margin:0 auto;width:100%;">
+
+    <!-- APOLAIRE -->
+    <div style="background:rgba(92,122,78,0.07);border:1px solid rgba(92,122,78,0.22);border-radius:18px;padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;color:var(--matcha);">Apolaire</div>
+      <div style="font-family:'DM Mono',monospace;font-size:15px;color:var(--text-muted);">Hexane · μ = 0 D · ε = 1,9</div>
+      <!-- Hexane SVG — plus grand -->
+      <svg viewBox="0 0 280 100" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-height:110px;">
+        <circle cx="20" cy="50" r="16" fill="rgba(92,122,78,0.18)" stroke="#5C7A4E" stroke-width="2"/>
+        <text x="20" y="55" text-anchor="middle" fill="#5C7A4E" font-size="13" font-family="DM Mono">C</text>
+        <text x="20" y="30" text-anchor="middle" fill="#5C7A4E" font-size="11" font-family="DM Mono">H₃</text>
+        <line x1="36" y1="50" x2="54" y2="50" stroke="#5C7A4E" stroke-width="2.2"/>
+        <circle cx="70" cy="50" r="16" fill="rgba(92,122,78,0.18)" stroke="#5C7A4E" stroke-width="2"/>
+        <text x="70" y="55" text-anchor="middle" fill="#5C7A4E" font-size="13" font-family="DM Mono">C</text>
+        <text x="70" y="30" text-anchor="middle" fill="#5C7A4E" font-size="11" font-family="DM Mono">H₂</text>
+        <line x1="86" y1="50" x2="104" y2="50" stroke="#5C7A4E" stroke-width="2.2"/>
+        <circle cx="120" cy="50" r="16" fill="rgba(92,122,78,0.18)" stroke="#5C7A4E" stroke-width="2"/>
+        <text x="120" y="55" text-anchor="middle" fill="#5C7A4E" font-size="13" font-family="DM Mono">C</text>
+        <text x="120" y="30" text-anchor="middle" fill="#5C7A4E" font-size="11" font-family="DM Mono">H₂</text>
+        <line x1="136" y1="50" x2="154" y2="50" stroke="#5C7A4E" stroke-width="2.2"/>
+        <circle cx="170" cy="50" r="16" fill="rgba(92,122,78,0.18)" stroke="#5C7A4E" stroke-width="2"/>
+        <text x="170" y="55" text-anchor="middle" fill="#5C7A4E" font-size="13" font-family="DM Mono">C</text>
+        <text x="170" y="30" text-anchor="middle" fill="#5C7A4E" font-size="11" font-family="DM Mono">H₂</text>
+        <line x1="186" y1="50" x2="204" y2="50" stroke="#5C7A4E" stroke-width="2.2"/>
+        <circle cx="220" cy="50" r="16" fill="rgba(92,122,78,0.18)" stroke="#5C7A4E" stroke-width="2"/>
+        <text x="220" y="55" text-anchor="middle" fill="#5C7A4E" font-size="13" font-family="DM Mono">C</text>
+        <text x="220" y="30" text-anchor="middle" fill="#5C7A4E" font-size="11" font-family="DM Mono">H₂</text>
+        <line x1="236" y1="50" x2="254" y2="50" stroke="#5C7A4E" stroke-width="2.2"/>
+        <circle cx="270" cy="50" r="16" fill="rgba(92,122,78,0.18)" stroke="#5C7A4E" stroke-width="2"/>
+        <text x="270" y="55" text-anchor="middle" fill="#5C7A4E" font-size="13" font-family="DM Mono">C</text>
+        <text x="270" y="30" text-anchor="middle" fill="#5C7A4E" font-size="11" font-family="DM Mono">H₃</text>
+        <text x="140" y="80" text-anchor="middle" fill="#5C7A4E" font-size="13" font-family="DM Mono" font-weight="600">μ = 0 D — symétrique</text>
+        <text x="140" y="96" text-anchor="middle" fill="#8A8A70" font-size="12" font-family="Outfit">↔ Forces de London</text>
+      </svg>
+      <div style="background:rgba(92,122,78,0.14);border-radius:10px;padding:12px 20px;font-size:17px;font-weight:600;color:var(--matcha);line-height:1.5;">
+        Forces de London<br><span style="font-weight:400;font-size:16px;">→ Terpènes hydrocarbonés</span>
+      </div>
+    </div>
+
+    <!-- POLAIRE -->
+    <div style="background:rgba(184,150,90,0.07);border:1px solid rgba(184,150,90,0.22);border-radius:18px;padding:28px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:700;color:var(--gold);">Polaire</div>
+      <div style="font-family:'DM Mono',monospace;font-size:15px;color:var(--text-muted);">Éthanol · μ = 1,7 D · ε = 24,6</div>
+      <!-- Ethanol SVG — plus grand -->
+      <svg viewBox="0 0 240 110" xmlns="http://www.w3.org/2000/svg" width="90%" style="max-height:120px;">
+        <circle cx="30" cy="52" r="17" fill="rgba(184,150,90,0.18)" stroke="#B8965A" stroke-width="2"/>
+        <text x="30" y="58" text-anchor="middle" fill="#B8965A" font-size="13" font-family="DM Mono">C</text>
+        <text x="30" y="30" text-anchor="middle" fill="#B8965A" font-size="11" font-family="DM Mono">H₃</text>
+        <line x1="47" y1="52" x2="71" y2="52" stroke="#B8965A" stroke-width="2.5"/>
+        <circle cx="88" cy="52" r="17" fill="rgba(184,150,90,0.18)" stroke="#B8965A" stroke-width="2"/>
+        <text x="88" y="58" text-anchor="middle" fill="#B8965A" font-size="13" font-family="DM Mono">C</text>
+        <text x="88" y="30" text-anchor="middle" fill="#B8965A" font-size="11" font-family="DM Mono">H₂</text>
+        <line x1="105" y1="52" x2="129" y2="52" stroke="#B8965A" stroke-width="2.5"/>
+        <circle cx="148" cy="52" r="19" fill="rgba(176,95,60,0.22)" stroke="#B05F3C" stroke-width="2.8"/>
+        <text x="148" y="58" text-anchor="middle" fill="#B05F3C" font-size="15" font-family="DM Mono" font-weight="700">O</text>
+        <line x1="167" y1="52" x2="190" y2="52" stroke="#B05F3C" stroke-width="2.5"/>
+        <circle cx="206" cy="52" r="13" fill="rgba(176,95,60,0.12)" stroke="#B05F3C" stroke-width="2"/>
+        <text x="206" y="57" text-anchor="middle" fill="#B05F3C" font-size="13" font-family="DM Mono">H</text>
+        <defs><marker id="dp2" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0,1 L8,4 L0,7Z" fill="#B05F3C"/></marker></defs>
+        <line x1="84" y1="82" x2="165" y2="82" stroke="#B05F3C" stroke-width="2.2" marker-end="url(#dp2)"/>
+        <text x="124" y="99" text-anchor="middle" fill="#B05F3C" font-size="13" font-family="DM Mono" font-weight="600">μ = 1,7 D → vers O (δ⁻)</text>
+      </svg>
+      <div style="background:rgba(184,150,90,0.14);border-radius:10px;padding:12px 20px;font-size:17px;font-weight:600;color:var(--gold);line-height:1.5;">
+        Liaisons H + Keesom<br><span style="font-weight:400;font-size:16px;">→ Molécules oxygénées</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S8 — LOI DE RAOULT
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="snum">08 / 17</div>
+  <div class="slide-2col">
+    <div class="col-text an">
+      <div class="tag orange">I.2 — Limite des solvants</div>
+      <h2 class="htitle" style="font-size:44px;">Loi de Raoult &amp;<br><span style="color:var(--terracotta);">Résidus toxiques</span></h2>
+      <div class="formula orange">P<sub>i</sub> = x<sub>i</sub> · P°<sub>i</sub></div>
+      <p class="info">x<sub>i</sub> → 0 : la pression s'effondre<br>→ <strong>Évaporation totale impossible</strong></p>
+      <div class="note-box orange">
+        <div class="note-box-label orange">⚠ Problème sanitaire</div>
+        <p>Traces résiduelles (ppm) de solvants pétrochimiques → <strong style="color:var(--terracotta);">neurotoxicité potentielle</strong></p>
+      </div>
+      <div class="note-box">
+        <p>Paradoxe : hydrodistillation <em>dégrade</em> · solvants <em>polluent</em><br>→ Solution : <strong>CO₂ supercritique</strong></p>
+      </div>
+    </div>
+    <div class="col-diag an">
+      <div class="diag-card">
+        <div class="diag-label orange">Loi de Raoult — Évaporation asymptotique</div>
+        <svg viewBox="0 0 360 280" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          <line x1="38" y1="12" x2="38" y2="225" stroke="rgba(44,51,32,0.15)" stroke-width="1.5"/>
+          <line x1="38" y1="225" x2="346" y2="225" stroke="rgba(44,51,32,0.15)" stroke-width="1.5"/>
+          <text x="30" y="228" text-anchor="end" fill="#8A8A70" font-size="11" font-family="DM Mono">0</text>
+          <text x="30" y="48" text-anchor="end" fill="#8A8A70" font-size="11" font-family="DM Mono">P°</text>
+          <text x="103" y="242" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="DM Mono">0,2</text>
+          <text x="170" y="242" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="DM Mono">0,5</text>
+          <text x="237" y="242" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="DM Mono">0,8</text>
+          <text x="340" y="242" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="DM Mono">1,0</text>
+          <text x="192" y="260" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="Outfit">Fraction molaire du solvant (xᵢ)</text>
+          <text x="14" y="118" transform="rotate(-90,14,118)" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="Outfit">Pression partielle Pᵢ</text>
+          <polygon points="38,225 103,188 170,152 237,115 340,42 340,225" fill="rgba(176,95,60,0.07)"/>
+          <polyline points="38,225 103,188 170,152 237,115 340,42" fill="none" stroke="#B05F3C" stroke-width="3" stroke-linejoin="round"/>
+          <circle cx="38" cy="225" r="6" fill="#B05F3C"/>
+          <circle cx="103" cy="188" r="6" fill="#B05F3C"/>
+          <circle cx="170" cy="152" r="6" fill="#B05F3C"/>
+          <circle cx="237" cy="115" r="6" fill="#B05F3C"/>
+          <circle cx="340" cy="42" r="6" fill="#B05F3C"/>
+          <circle cx="38" cy="225" r="12" fill="rgba(176,95,60,0.18)" stroke="#B05F3C" stroke-width="1.5"/>
+          <text x="60" y="218" fill="#B05F3C" font-size="12" font-family="DM Mono">Résidus !</text>
+          <text x="60" y="234" fill="#8A8A70" font-size="11" font-family="Outfit">xᵢ→0 : Pᵢ→0</text>
+          <text x="215" y="76" fill="#B05F3C" font-size="14" font-family="DM Mono">Pᵢ = xᵢ · P°ᵢ</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S9 — CO2 SUPERCRITIQUE
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="snum">09 / 17</div>
+  <div class="slide-2col">
+    <div class="col-text an">
+      <div class="tag">I.3 — Solution</div>
+      <h2 class="htitle" style="font-size:46px;">CO₂ <span style="color:var(--matcha);">Supercritique</span></h2>
+      <div class="spec-row">
+        <div class="spec-chip"><div class="val">31,1°C</div><div class="key">T critique</div></div>
+        <div class="spec-chip"><div class="val">73,8 bar</div><div class="key">P critique</div></div>
+        <div class="spec-chip"><div class="val">~40°C</div><div class="key">T extraction</div></div>
+      </div>
+      <div class="prop-list">
+        <div class="prop-item"><strong>Densité de liquide</strong> — pouvoir solvatant modulable selon P</div>
+        <div class="prop-item"><strong>Diffusivité de gaz</strong> — pénétration optimale de la matrice</div>
+        <div class="prop-item"><strong>Résidus &lt; seuils réglementaires</strong> — détente gazeuse instantanée (baisse de P)</div>
+        <div class="prop-item"><strong>Atmosphère inerte</strong> — pas d'hydrolyse, pas d'oxydation</div>
+      </div>
+    </div>
+    <div class="col-diag an">
+      <div class="diag-card">
+        <div class="diag-label">CO₂ — Diagramme de phases</div>
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          <polygon points="38,18 148,18 132,152 38,164" fill="rgba(143,168,130,0.2)"/>
+          <polygon points="148,18 274,18 274,128 132,152" fill="rgba(92,122,78,0.18)"/>
+          <polygon points="38,164 132,152 274,128 274,268 38,268" fill="rgba(184,150,90,0.13)"/>
+          <polygon points="274,18 322,18 322,268 274,128" fill="rgba(92,122,78,0.32)"/>
+          <text x="84" y="100" fill="rgba(90,90,70,0.85)" font-size="17" font-weight="600" font-family="Outfit">Solide</text>
+          <text x="192" y="84" fill="#5C7A4E" font-size="17" font-weight="600" font-family="Outfit">Liquide</text>
+          <text x="100" y="220" fill="rgba(184,150,90,0.9)" font-size="17" font-weight="600" font-family="Outfit">Gaz</text>
+          <text x="279" y="62" fill="#5C7A4E" font-size="14" font-weight="700" font-family="Outfit">Fluide</text>
+          <text x="279" y="78" fill="#5C7A4E" font-size="14" font-weight="700" font-family="Outfit">Super-</text>
+          <text x="279" y="94" fill="#5C7A4E" font-size="14" font-weight="700" font-family="Outfit">critique</text>
+          <line x1="38" y1="268" x2="322" y2="268" stroke="rgba(44,51,32,0.2)" stroke-width="1.5"/>
+          <line x1="38" y1="18" x2="38" y2="268" stroke="rgba(44,51,32,0.2)" stroke-width="1.5"/>
+          <line x1="132" y1="152" x2="148" y2="18" stroke="rgba(44,51,32,0.35)" stroke-width="1.5"/>
+          <path d="M38,224 Q66,204 96,192 Q116,180 132,152" fill="none" stroke="rgba(44,51,32,0.35)" stroke-width="1.5"/>
+          <path d="M132,152 Q190,140 274,128" fill="none" stroke="rgba(44,51,32,0.35)" stroke-width="1.5"/>
+          <circle cx="132" cy="152" r="5" fill="#B8965A"/>
+          <text x="112" y="168" fill="#B8965A" font-size="10" font-family="DM Mono">pt triple</text>
+          <text x="112" y="181" fill="#B8965A" font-size="10" font-family="DM Mono">−56,6°C</text>
+          <circle cx="274" cy="128" r="9" fill="#5C7A4E"/>
+          <text x="226" y="120" fill="#5C7A4E" font-size="10" font-family="DM Mono">pt critique</text>
+          <text x="226" y="133" fill="#5C7A4E" font-size="10" font-family="DM Mono">31,1°C / 73,8 bar</text>
+          <line x1="274" y1="128" x2="274" y2="268" stroke="rgba(92,122,78,0.3)" stroke-width="1" stroke-dasharray="4"/>
+          <line x1="38" y1="128" x2="274" y2="128" stroke="rgba(92,122,78,0.3)" stroke-width="1" stroke-dasharray="4"/>
+          <text x="274" y="282" text-anchor="middle" fill="#5C7A4E" font-size="10" font-family="DM Mono">31,1°C</text>
+          <text x="32" y="131" text-anchor="end" fill="#5C7A4E" font-size="10" font-family="DM Mono">73,8</text>
+          <text x="180" y="296" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="Outfit">Température (°C)</text>
+          <text x="14" y="145" transform="rotate(-90,14,145)" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="Outfit">P (bar)</text>
+          <rect x="280" y="100" width="36" height="28" rx="4" fill="rgba(176,95,60,0.15)" stroke="rgba(176,95,60,0.4)" stroke-width="1.2"/>
+          <text x="298" y="113" text-anchor="middle" fill="#B05F3C" font-size="10" font-family="DM Mono">40°C</text>
+          <text x="298" y="124" text-anchor="middle" fill="#B05F3C" font-size="10" font-family="Outfit">Extract.</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S10 — GC-MS
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s10">
+  <div class="snum">10 / 17</div>
+  <div class="slide-2col">
+    <div class="col-text an">
+      <div class="tag">II — Preuves analytiques</div>
+      <h2 class="htitle" style="font-size:42px;">GC-MS<br><span style="color:var(--matcha);font-size:0.82em;">Chromatographie en Phase Gazeuse</span></h2>
+      <p class="info">Séparation + identification structurale des volatils</p>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div><h4>Séparation (GC)</h4><p>Forces de London · Colonne DB-5 · Vecteur <strong style="color:var(--matcha);">He</strong> — inerte, vitesse optimale &gt; N₂, non explosif vs H₂</p></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div><h4>Ionisation (MS)</h4><p>Ionisation électronique 70 eV · Fragmentation structurale</p></div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div><h4>Identification</h4><p>Ratio m/z → Indice de Kovats (IK) · Indépendant des conditions</p></div>
+        </div>
+      </div>
+      <div class="note-box">
+        <p><strong>Lavandula</strong> (DB-5) : Linalol IK = 1097 · Acétate IK = 1257<br><span style="font-size:15px;color:var(--text-muted);">IK indépendant du débit et de T° — Adams (2007)</span></p>
+      </div>
+    </div>
+    <div class="col-diag an">
+      <div class="diag-card">
+        <div class="diag-label">Chromatogramme GC-MS — Lavandula officinalis</div>
+        <svg viewBox="0 0 360 280" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          <line x1="32" y1="12" x2="32" y2="225" stroke="rgba(44,51,32,0.18)" stroke-width="1.5"/>
+          <line x1="32" y1="225" x2="348" y2="225" stroke="rgba(44,51,32,0.18)" stroke-width="1.5"/>
+          <text x="22" y="120" transform="rotate(-90,22,120)" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="Outfit">Réponse</text>
+          <text x="190" y="244" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="Outfit">Temps de rétention</text>
+          <!-- Alkane refs -->
+          <path d="M46,223 Q50,208 54,223" fill="rgba(44,51,32,0.07)" stroke="rgba(44,51,32,0.25)" stroke-width="1"/>
+          <path d="M64,223 Q68,200 72,223" fill="rgba(44,51,32,0.07)" stroke="rgba(44,51,32,0.25)" stroke-width="1"/>
+          <path d="M80,223 Q84,192 88,223" fill="rgba(44,51,32,0.07)" stroke="rgba(44,51,32,0.25)" stroke-width="1"/>
+          <text x="65" y="182" text-anchor="middle" fill="#8A8A70" font-size="10" font-family="DM Mono">nCn ref IK</text>
+          <!-- Linalol peak -->
+          <path d="M126,223 Q140,58 154,223" fill="rgba(92,122,78,0.15)" stroke="#5C7A4E" stroke-width="2.8"/>
+          <line x1="140" y1="58" x2="140" y2="223" stroke="rgba(92,122,78,0.2)" stroke-width="1" stroke-dasharray="3"/>
+          <text x="140" y="46" text-anchor="middle" fill="#5C7A4E" font-size="13" font-family="DM Mono" font-weight="600">Linalol</text>
+          <text x="140" y="60" text-anchor="middle" fill="#5C7A4E" font-size="11" font-family="DM Mono">IK = 1097</text>
+          <!-- Acetate peak (bigger) -->
+          <path d="M200,223 Q218,22 236,223" fill="rgba(176,95,60,0.15)" stroke="#B05F3C" stroke-width="2.8"/>
+          <line x1="218" y1="22" x2="218" y2="223" stroke="rgba(176,95,60,0.2)" stroke-width="1" stroke-dasharray="3"/>
+          <text x="218" y="13" text-anchor="middle" fill="#B05F3C" font-size="13" font-family="DM Mono" font-weight="600">Acét. linalyle</text>
+          <text x="218" y="26" text-anchor="middle" fill="#B05F3C" font-size="11" font-family="DM Mono">IK = 1257</text>
+          <!-- Minor peaks -->
+          <path d="M264,223 Q270,195 276,223" fill="rgba(92,122,78,0.07)" stroke="#5C7A4E" stroke-width="1"/>
+          <path d="M284,223 Q292,176 300,223" fill="rgba(92,122,78,0.07)" stroke="#5C7A4E" stroke-width="1"/>
+          <path d="M308,223 Q314,200 320,223" fill="rgba(92,122,78,0.07)" stroke="#5C7A4E" stroke-width="1"/>
+          <!-- IK box -->
+          <rect x="242" y="155" width="100" height="40" rx="6" fill="rgba(92,122,78,0.07)" stroke="rgba(92,122,78,0.2)"/>
+          <text x="292" y="171" text-anchor="middle" fill="#5C7A4E" font-size="11" font-family="DM Mono">IK indépendant</text>
+          <text x="292" y="185" text-anchor="middle" fill="#5C7A4E" font-size="11" font-family="Outfit">des conditions op.</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S11 — HYDROLYSE (layout spécial)
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s11">
+  <div class="snum">11 / 17</div>
+  <div class="slide-2col">
+    <div class="col-text an">
+      <div class="tag orange">II.3 — Impact du procédé</div>
+      <h2 class="htitle" style="font-size:36px;"><em>Lavandula officinalis</em><br>Réaction d'hydrolyse</h2>
+      <div class="formula orange" style="font-size:17px;">Acétate linalyle + H₂O ⇌ Linalol + CH₃COOH</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="pill orange" style="font-size:15px;align-self:flex-start;">🔴 Hydrodistillation : ↑ Linalol / ↓ Acétate</div>
+        <div class="pill green" style="font-size:15px;align-self:flex-start;">🟢 CO₂ sc : acétate quasi-intégralement préservé</div>
+      </div>
+      <div class="bar-grid">
+        <div class="bar-card hd">
+          <div class="bar-title hd">Hydrodistillation</div>
+          <div class="bar-row"><div class="bar-label">Acétate</div><div class="bar-track"><div class="bar-fill" style="width:30%">30%</div></div></div>
+          <div class="bar-row"><div class="bar-label">Linalol</div><div class="bar-track"><div class="bar-fill" style="width:75%">75%</div></div></div>
+        </div>
+        <div class="bar-card co2">
+          <div class="bar-title co2">CO₂ Supercritique</div>
+          <div class="bar-row"><div class="bar-label">Acétate</div><div class="bar-track"><div class="bar-fill" style="width:92%">92%</div></div></div>
+          <div class="bar-row"><div class="bar-label">Linalol</div><div class="bar-track"><div class="bar-fill" style="width:35%">35%</div></div></div>
+        </div>
+      </div>
+      <div class="note-box">
+        <p>Profil olfactif modifié · Propriétés biologiques altérées · Grade cosmétique impacté</p>
+      </div>
+    </div>
+    <div class="col-diag an">
+      <div class="diag-card" style="padding:20px 22px;">
+        <div class="diag-label orange">Réaction d'hydrolyse — Structure moléculaire</div>
+        <!-- Molecules row in HTML (no SVG text overlap issues) -->
+        <div style="display:flex;align-items:center;justify-content:space-around;gap:10px;flex:1;min-height:0;padding:8px 0;">
+          <!-- Acétate -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;">
+            <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--terracotta);text-align:center;">Acétate de linalyle</div>
+            <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-align:center;margin-bottom:4px;">C₁₂H₂₀O₂ · IK = 1257</div>
+            <svg viewBox="0 0 130 105" width="130" height="105" xmlns="http://www.w3.org/2000/svg">
+              <line x1="6" y1="62" x2="20" y2="46" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="20" y1="46" x2="34" y2="62" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="34" y1="62" x2="48" y2="46" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="48" y1="46" x2="62" y2="62" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="50" y1="42" x2="64" y2="58" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="48" y1="46" x2="48" y2="26" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="48" y1="26" x2="36" y2="12" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="48" y1="26" x2="60" y2="12" stroke="#5C7A4E" stroke-width="1.8"/>
+              <text x="28" y="11" fill="#8A8A70" font-size="9" font-family="DM Mono">CH₃</text>
+              <text x="58" y="11" fill="#8A8A70" font-size="9" font-family="DM Mono">CH₃</text>
+              <text x="2" y="78" fill="#8A8A70" font-size="9" font-family="DM Mono">CH₃</text>
+              <line x1="62" y1="62" x2="74" y2="52" stroke="#B05F3C" stroke-width="1.8"/>
+              <text x="76" y="56" fill="#B05F3C" font-size="13" font-family="DM Mono">O</text>
+              <line x1="88" y1="52" x2="100" y2="62" stroke="#B05F3C" stroke-width="1.8"/>
+              <line x1="100" y1="62" x2="100" y2="38" stroke="#B05F3C" stroke-width="1.8"/>
+              <line x1="104" y1="62" x2="104" y2="38" stroke="#B05F3C" stroke-width="1.8"/>
+              <text x="96" y="34" fill="#B05F3C" font-size="13" font-family="DM Mono">O</text>
+              <line x1="100" y1="62" x2="118" y2="72" stroke="#B05F3C" stroke-width="1.8"/>
+              <text x="118" y="78" fill="#8A8A70" font-size="9" font-family="DM Mono">CH₃</text>
+              <text x="65" y="100" text-anchor="middle" fill="#B05F3C" font-size="9" font-family="Outfit" font-style="italic">liaison ester</text>
+            </svg>
+          </div>
+          <!-- Arrow + H2O -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;text-align:center;">
+            <div style="font-family:'DM Mono',monospace;font-size:14px;color:var(--text-mid);">+ H₂O</div>
+            <div style="font-size:13px;color:var(--text-muted);">Chaleur (Δ)</div>
+            <div style="font-size:32px;color:var(--text-muted);line-height:1;">⇌</div>
+          </div>
+          <!-- Linalol -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;">
+            <div style="font-family:'DM Mono',monospace;font-size:13px;font-weight:700;color:var(--matcha);text-align:center;">Linalol</div>
+            <div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-muted);text-align:center;margin-bottom:4px;">C₁₀H₁₈O · IK = 1097</div>
+            <svg viewBox="0 0 105 105" width="105" height="105" xmlns="http://www.w3.org/2000/svg">
+              <line x1="6" y1="62" x2="20" y2="46" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="20" y1="46" x2="34" y2="62" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="34" y1="62" x2="48" y2="46" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="48" y1="46" x2="62" y2="62" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="50" y1="42" x2="64" y2="58" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="48" y1="46" x2="48" y2="26" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="48" y1="26" x2="36" y2="12" stroke="#5C7A4E" stroke-width="1.8"/>
+              <line x1="48" y1="26" x2="60" y2="12" stroke="#5C7A4E" stroke-width="1.8"/>
+              <text x="28" y="11" fill="#8A8A70" font-size="9" font-family="DM Mono">CH₃</text>
+              <text x="58" y="11" fill="#8A8A70" font-size="9" font-family="DM Mono">CH₃</text>
+              <text x="2" y="78" fill="#8A8A70" font-size="9" font-family="DM Mono">CH₃</text>
+              <line x1="62" y1="62" x2="62" y2="82" stroke="#5C7A4E" stroke-width="1.8"/>
+              <text x="52" y="98" fill="#5C7A4E" font-size="14" font-family="DM Mono" font-weight="700">OH</text>
+            </svg>
+          </div>
+          <!-- Plus acide -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;text-align:center;">
+            <div style="font-size:22px;color:var(--text-mid);font-weight:300;">+</div>
+            <div style="background:rgba(176,95,60,0.08);border:1px solid rgba(176,95,60,0.2);border-radius:10px;padding:10px 14px;">
+              <div style="font-family:'DM Mono',monospace;font-size:17px;color:var(--terracotta);font-weight:600;">CH₃COOH</div>
+              <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">Acide acétique</div>
+            </div>
+          </div>
+        </div>
+        <!-- Bilan -->
+        <div style="background:rgba(92,122,78,0.07);border:1px solid rgba(92,122,78,0.2);border-radius:10px;padding:13px 16px;flex-shrink:0;margin-top:10px;">
+          <p style="font-size:16px;color:var(--matcha);font-weight:600;text-align:center;">CO₂ sc : hydrolyse négligeable → acétate quasi-intégralement préservé</p>
+          <p style="font-size:15px;color:var(--text-mid);text-align:center;margin-top:4px;">Hydrodistillation : ↑ linalol artificiel → profil olfactif modifié</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S12 — BILAN COMPARATIF
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s12" style="flex-direction:column;padding:42px 70px;justify-content:center;gap:16px;">
+  <div class="snum">12 / 17</div>
+  <div class="an tag">II.3 — Bilan comparatif</div>
+  <h2 class="an htitle" style="font-size:48px;margin-bottom:4px;">Hydrodistillation <em>vs</em> CO₂ supercritique</h2>
+  <div class="bar-grid an">
+    <div class="bar-card hd">
+      <div class="bar-title hd">Hydrodistillation — Rendement 0,5–2%</div>
+      <div class="bar-row"><div class="bar-label">Acétate</div><div class="bar-track"><div class="bar-fill" style="width:30%">30%</div></div></div>
+      <div class="bar-row"><div class="bar-label">Linalol</div><div class="bar-track"><div class="bar-fill" style="width:75%">75%</div></div></div>
+      <div style="font-size:14px;color:var(--text-muted);margin-top:6px;font-style:italic;">Acétate ▼ hydrolysé · Linalol ▲ artefact</div>
+    </div>
+    <div class="bar-card co2">
+      <div class="bar-title co2">CO₂ Supercritique — Rendement 2–10%</div>
+      <div class="bar-row"><div class="bar-label">Acétate</div><div class="bar-track"><div class="bar-fill" style="width:92%">92%</div></div></div>
+      <div class="bar-row"><div class="bar-label">Linalol</div><div class="bar-track"><div class="bar-fill" style="width:35%">35%</div></div></div>
+      <div style="font-size:14px;color:var(--text-muted);margin-top:6px;font-style:italic;">✓ Profil proche du totum végétal</div>
+    </div>
+  </div>
+  <div class="kpi-row an">
+    <div class="kpi"><div class="kv" style="color:var(--matcha);">~97°C</div><div class="kk">T ébullition mélange</div></div>
+    <div class="kpi"><div class="kv" style="color:var(--terracotta);">−65%</div><div class="kk">Perte acétate en 6h (HD)</div></div>
+    <div class="kpi"><div class="kv" style="color:var(--matcha);">Résidus &lt; seuils</div><div class="kk">Solvant CO₂ sc</div></div>
+    <div class="kpi"><div class="kv" style="color:var(--gold);">×10</div><div class="kk">Rendement CO₂ vs HD</div></div>
+  </div>
+  <div class="an" style="background:rgba(92,122,78,0.07);border:1px solid rgba(92,122,78,0.2);border-radius:10px;padding:13px 20px;">
+    <p style="font-size:20px;color:var(--text-mid);">Le procédé dicte la <strong style="color:var(--ink);">qualité chimique</strong> — et donc le <strong style="color:var(--ink);">grade cosmétique</strong></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S13 — LC-MS/MS
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s13">
+  <div class="snum">13 / 17</div>
+  <div class="slide-2col">
+    <div class="col-text an">
+      <div class="tag">III.1 — Contrôle analytique</div>
+      <h2 class="htitle" style="font-size:42px;">LC-MS/MS<br><span style="color:var(--matcha);font-size:0.85em;">Triple Quadripôle</span></h2>
+      <p class="info">Effet de matrice des HE masque les pesticides en sub-ppm</p>
+      <div class="quad-list">
+        <div class="quad-item">
+          <div class="quad-lbl">Q1</div>
+          <div class="quad-desc"><h4>Ion précurseur (m/z)</h4><p>Filtre le pesticide · Élimine les terpènes</p></div>
+        </div>
+        <div class="quad-item">
+          <div class="quad-lbl">Q2</div>
+          <div class="quad-desc"><h4>Cellule de collision (Ar)</h4><p>CID — fragmentation structurale unique</p></div>
+        </div>
+        <div class="quad-item">
+          <div class="quad-lbl">Q3</div>
+          <div class="quad-desc"><h4>Filtre ions produits</h4><p>Quantification formelle · Suppression effet de matrice</p></div>
+        </div>
+      </div>
+      <div class="pill gold" style="align-self:flex-start;">Mode MRM · Sécurité totale · Fillatre (2011)</div>
+    </div>
+    <div class="col-diag an">
+      <div class="diag-card" style="padding:20px 22px;gap:12px;">
+        <div class="diag-label">LC-MS/MS — Triple Quadripôle</div>
+        <!-- Labels en HTML au-dessus du SVG -->
+        <div style="display:flex;justify-content:space-around;padding:0 4px;flex-shrink:0;">
+          <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--matcha);text-align:center;width:70px;">Source<br>ESI</div>
+          <div style="width:26px;"></div>
+          <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--matcha);text-align:center;width:56px;">Q1</div>
+          <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--terracotta);text-align:center;width:52px;">Q2</div>
+          <div style="font-family:'DM Mono',monospace;font-size:14px;font-weight:700;color:var(--matcha);text-align:center;width:56px;">Q3</div>
+          <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--sage);text-align:center;width:28px;">Dét.</div>
+        </div>
+        <!-- SVG sans aucun texte qui pourrait se chevaucher -->
+        <svg viewBox="0 0 380 120" xmlns="http://www.w3.org/2000/svg" width="100%" style="flex:1;min-height:0;display:block;">
+          <line x1="10" y1="60" x2="370" y2="60" stroke="rgba(92,122,78,0.15)" stroke-width="1" stroke-dasharray="3"/>
+          <!-- Source -->
+          <rect x="10" y="36" width="50" height="48" rx="7" fill="rgba(92,122,78,0.1)" stroke="#5C7A4E" stroke-width="1.8"/>
+          <circle cx="35" cy="32" r="3" fill="#5C7A4E" opacity="0.5"><animate attributeName="cy" values="32;20" dur="1.3s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.6;0" dur="1.3s" repeatCount="indefinite"/></circle>
+          <defs><marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7Z" fill="#5C7A4E"/></marker></defs>
+          <line x1="62" y1="60" x2="80" y2="60" stroke="#5C7A4E" stroke-width="2" marker-end="url(#arr)"/>
+          <!-- Ion focus -->
+          <rect x="82" y="46" width="26" height="28" rx="4" fill="rgba(184,150,90,0.1)" stroke="#B8965A" stroke-width="1.5"/>
+          <line x1="110" y1="60" x2="126" y2="60" stroke="#5C7A4E" stroke-width="2" marker-end="url(#arr)"/>
+          <!-- Q1 -->
+          <rect x="128" y="22" width="52" height="76" rx="6" fill="rgba(92,122,78,0.08)" stroke="#5C7A4E" stroke-width="2.2"/>
+          <line x1="138" y1="32" x2="138" y2="88" stroke="#5C7A4E" stroke-width="2.8"/>
+          <line x1="149" y1="32" x2="149" y2="88" stroke="#5C7A4E" stroke-width="2.8"/>
+          <line x1="160" y1="32" x2="160" y2="88" stroke="#5C7A4E" stroke-width="2.8"/>
+          <line x1="171" y1="32" x2="171" y2="88" stroke="#5C7A4E" stroke-width="2.8"/>
+          <line x1="182" y1="60" x2="200" y2="60" stroke="#5C7A4E" stroke-width="2" marker-end="url(#arr)"/>
+          <!-- Q2 collision -->
+          <rect x="202" y="30" width="50" height="60" rx="6" fill="rgba(176,95,60,0.08)" stroke="#B05F3C" stroke-width="2.2"/>
+          <circle cx="215" cy="48" r="4.5" fill="#B05F3C" opacity="0.7"/>
+          <circle cx="232" cy="60" r="4" fill="#B05F3C" opacity="0.6"/>
+          <circle cx="244" cy="46" r="4.5" fill="#B05F3C" opacity="0.8"/>
+          <circle cx="222" cy="74" r="3.5" fill="#B05F3C" opacity="0.5"/>
+          <line x1="254" y1="60" x2="272" y2="60" stroke="#5C7A4E" stroke-width="2" marker-end="url(#arr)"/>
+          <!-- Q3 -->
+          <rect x="274" y="22" width="52" height="76" rx="6" fill="rgba(92,122,78,0.08)" stroke="#5C7A4E" stroke-width="2.2"/>
+          <line x1="284" y1="32" x2="284" y2="88" stroke="#5C7A4E" stroke-width="2.8"/>
+          <line x1="295" y1="32" x2="295" y2="88" stroke="#5C7A4E" stroke-width="2.8"/>
+          <line x1="306" y1="32" x2="306" y2="88" stroke="#5C7A4E" stroke-width="2.8"/>
+          <line x1="317" y1="32" x2="317" y2="88" stroke="#5C7A4E" stroke-width="2.8"/>
+          <line x1="328" y1="60" x2="346" y2="60" stroke="#5C7A4E" stroke-width="2" marker-end="url(#arr)"/>
+          <!-- Detector -->
+          <rect x="348" y="42" width="20" height="38" rx="4" fill="rgba(92,122,78,0.15)" stroke="#8FA882" stroke-width="1.8"/>
+        </svg>
+        <!-- Labels sous le SVG -->
+        <div style="display:flex;justify-content:space-around;padding:0 4px;flex-shrink:0;margin-top:2px;">
+          <div style="font-size:13px;color:var(--matcha);text-align:center;width:70px;">Échantillon</div>
+          <div style="width:26px;"></div>
+          <div style="font-size:13px;color:var(--matcha);text-align:center;width:56px;">Ion parent</div>
+          <div style="font-size:13px;color:var(--terracotta);text-align:center;width:52px;">Cellule Ar</div>
+          <div style="font-size:13px;color:var(--matcha);text-align:center;width:56px;">Ion produit</div>
+          <div style="font-size:13px;color:var(--sage);text-align:center;width:28px;"></div>
+        </div>
+        <div style="background:rgba(184,150,90,0.08);border:1px solid rgba(184,150,90,0.22);border-radius:8px;padding:9px 14px;text-align:center;flex-shrink:0;">
+          <span style="font-family:'DM Mono',monospace;font-size:13px;color:var(--umber);">Mode <strong>MRM</strong> · Double filtrage · Détection sub-ppm</span>
+        </div>
+        <div style="text-align:center;font-size:14px;color:var(--text-muted);flex-shrink:0;">Pesticides organochlorés/phosphorés concentrés par CO₂ sc</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S14 — DES DÉFINITION
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s14">
+  <div class="snum">14 / 17</div>
+  <div class="slide-2col">
+    <div class="col-text an">
+      <div class="tag">III.2 — Innovation verte</div>
+      <h2 class="htitle" style="font-size:42px;">Solvants Eutectiques<br>Profonds <span style="color:var(--matcha);">DES</span></h2>
+      <div style="font-family:'DM Mono',monospace;font-size:15px;color:var(--text-muted);line-height:2.1;">
+        HBD + HBA <span style="color:var(--matcha);">→</span> ΔH<sub>réseau</sub> ↓↓ <span style="color:var(--matcha);">→</span> T<sub>fusion</sub> : 302°C <span style="color:var(--matcha);">→</span> ~20°C
+      </div>
+      <div style="background:rgba(92,122,78,0.06);border:1px solid rgba(92,122,78,0.18);border-radius:8px;padding:9px 14px;">
+        <p style="font-size:15px;color:var(--text-mid);line-height:1.5;">Réseau H empêche la cristallisation → <strong style="color:var(--ink);">ChCl pur : 302°C · DES : ~20°C</strong></p>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--card-border);border-radius:11px;padding:12px 16px;">
+        <div style="display:flex;flex-direction:column;gap:5px;">
+          <div style="font-size:17px;color:var(--text-mid);">– <strong style="color:var(--ink);">HBD :</strong> Donneur H (acide citrique, urée)</div>
+          <div style="font-size:17px;color:var(--text-mid);">– <strong style="color:var(--ink);">HBA :</strong> Accepteur H (chlorure de choline)</div>
+          <div style="font-size:17px;color:var(--text-mid);">– Ratio molaire précis → liquide à T<sub>amb</sub></div>
+        </div>
+      </div>
+      <div class="formula" style="font-size:18px;">T<sub>fusion</sub> ChCl : 302°C → mélange DES : ~20°C</div>
+      <p style="font-size:14px;color:var(--text-muted);font-family:'DM Mono',monospace;">Chagnoleau (2024)</p>
+    </div>
+    <div class="col-diag an">
+      <div class="diag-card">
+        <div class="diag-label">Réseau de liaisons hydrogène — DES</div>
+        <svg viewBox="0 0 340 310" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+          <circle cx="170" cy="155" r="120" fill="rgba(92,122,78,0.03)" stroke="rgba(92,122,78,0.1)" stroke-width="1"/>
+          <circle cx="170" cy="155" r="38" fill="rgba(92,122,78,0.18)" stroke="#5C7A4E" stroke-width="2.8"/>
+          <text x="170" y="151" text-anchor="middle" fill="#5C7A4E" font-size="13" font-weight="700" font-family="DM Mono">HBA</text>
+          <text x="170" y="166" text-anchor="middle" fill="#5C7A4E" font-size="10" font-family="DM Mono">Choline Cl</text>
+          <line x1="170" y1="117" x2="170" y2="52" stroke="rgba(92,122,78,0.4)" stroke-width="2" stroke-dasharray="5"/>
+          <circle cx="170" cy="42" r="25" fill="rgba(184,150,90,0.15)" stroke="#B8965A" stroke-width="2.2"/>
+          <text x="170" y="47" text-anchor="middle" fill="#B8965A" font-size="12" font-weight="600" font-family="DM Mono">HBD</text>
+          <line x1="200" y1="127" x2="250" y2="76" stroke="rgba(92,122,78,0.4)" stroke-width="2" stroke-dasharray="5"/>
+          <circle cx="264" cy="64" r="25" fill="rgba(184,150,90,0.15)" stroke="#B8965A" stroke-width="2.2"/>
+          <text x="264" y="69" text-anchor="middle" fill="#B8965A" font-size="12" font-weight="600" font-family="DM Mono">HBD</text>
+          <line x1="207" y1="172" x2="258" y2="204" stroke="rgba(92,122,78,0.4)" stroke-width="2" stroke-dasharray="5"/>
+          <circle cx="272" cy="216" r="25" fill="rgba(184,150,90,0.15)" stroke="#B8965A" stroke-width="2.2"/>
+          <text x="272" y="221" text-anchor="middle" fill="#B8965A" font-size="12" font-weight="600" font-family="DM Mono">HBD</text>
+          <line x1="170" y1="193" x2="170" y2="254" stroke="rgba(92,122,78,0.4)" stroke-width="2" stroke-dasharray="5"/>
+          <circle cx="170" cy="266" r="25" fill="rgba(184,150,90,0.15)" stroke="#B8965A" stroke-width="2.2"/>
+          <text x="170" y="271" text-anchor="middle" fill="#B8965A" font-size="12" font-weight="600" font-family="DM Mono">HBD</text>
+          <line x1="133" y1="172" x2="82" y2="204" stroke="rgba(92,122,78,0.4)" stroke-width="2" stroke-dasharray="5"/>
+          <circle cx="68" cy="216" r="25" fill="rgba(184,150,90,0.15)" stroke="#B8965A" stroke-width="2.2"/>
+          <text x="68" y="221" text-anchor="middle" fill="#B8965A" font-size="12" font-weight="600" font-family="DM Mono">HBD</text>
+          <line x1="136" y1="127" x2="86" y2="76" stroke="rgba(92,122,78,0.4)" stroke-width="2" stroke-dasharray="5"/>
+          <circle cx="72" cy="64" r="25" fill="rgba(184,150,90,0.15)" stroke="#B8965A" stroke-width="2.2"/>
+          <text x="72" y="69" text-anchor="middle" fill="#B8965A" font-size="12" font-weight="600" font-family="DM Mono">HBD</text>
+          <text x="170" y="305" text-anchor="middle" fill="#8A8A70" font-size="11" font-family="Outfit" font-style="italic">Réseau 3D → effondrement T fusion : 300°C → 20°C</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S15 — DES AVANTAGES
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s15" style="flex-direction:column;padding:46px 76px;justify-content:center;gap:20px;">
+  <div class="snum">15 / 17</div>
+  <div class="an tag">III.2 — DES : avantages cosmétiques</div>
+  <h2 class="an htitle" style="font-size:52px;margin-bottom:4px;">Avantages des DES</h2>
+  <div class="des-grid an">
+    <div class="des-card"><div class="di">🌡️</div><div class="dv">300→20°C</div><div class="dt">Dépression du point de fusion</div></div>
+    <div class="des-card"><div class="di">🌿</div><div class="dv">Biosourcé</div><div class="dt">Non toxique · Biodégradable</div></div>
+    <div class="des-card"><div class="di">⚗️</div><div class="dv">Résidus &lt; seuils</div><div class="dt">Contrainte Raoult minimisée</div></div>
+    <div class="des-card"><div class="di">🔬</div><div class="dv">&lt;100°C</div><div class="dt">Extraction douce · Ester préservé</div></div>
+  </div>
+  <div class="an" style="background:rgba(92,122,78,0.07);border:1px solid rgba(92,122,78,0.2);border-radius:12px;padding:16px 24px;">
+    <p class="info">Co-solvant avec H₂O → modifie ε · ↑ rendement d'extraction · ↓ cinétique d'hydrolyse<br>→ profil moléculaire fidèle à la plante <span style="font-family:'DM Mono',monospace;font-size:14px;color:var(--text-muted);">(Chagnoleau, 2024)</span></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S16 — CONCLUSION
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s16" style="background:linear-gradient(150deg,var(--cream) 0%,#E8E4D8 50%,var(--cream-warm) 100%);flex-direction:column;align-items:center;justify-content:center;padding:52px;text-align:center;gap:24px;">
+  <div class="snum">16 / 17</div>
+  <h2 class="an" style="font-family:'Cormorant Garamond',serif;font-size:84px;font-weight:300;color:var(--ink);letter-spacing:-2px;">Conclusion</h2>
+  <div class="concl-grid an">
+    <div class="concl-item"><div class="ci-icon">⚗️</div><div class="ci-title">Thermodynamique</div><div class="ci-text">Chaque procédé impose des contraintes physico-chimiques distinctes qui altèrent le profil moléculaire</div></div>
+    <div class="concl-item"><div class="ci-icon">🔬</div><div class="ci-title">Preuve analytique</div><div class="ci-text">GC-MS démontre l'impact · Indices de Kovats · CO₂ sc = totum fidèle à la plante</div></div>
+    <div class="concl-item"><div class="ci-icon">🌿</div><div class="ci-title">Chimie verte</div><div class="ci-text">CO₂ sc + DES : niveaux &lt; seuils réglementaires · sécurité sanitaire · efficacité biologique optimale</div></div>
+  </div>
+  <div class="an" style="padding:14px 32px;background:rgba(255,255,255,0.62);border:1px solid var(--card-border);border-radius:30px;box-shadow:var(--card-shadow);">
+    <p style="font-family:'Cormorant Garamond',serif;font-size:26px;font-style:italic;color:var(--matcha);">Sécurité · Qualité · Écologie — Cosmétique durable</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     S17 — SOURCES
+══════════════════════════════════════════════════════════ -->
+<div class="slide" id="s17" style="flex-direction:column;padding:40px 64px;gap:16px;justify-content:center;">
+  <div class="snum">17 / 17</div>
+  <div class="src-title an">Sources &amp; <span>Références</span></div>
+  <div class="src-grid an">
+    <div>
+      <div class="src-sec-title">Références scientifiques</div>
+      <div class="src-item"><strong>Fillatre, Y. (2011)</strong>Analyse des pesticides dans les HE par LC-MS/MS triple quadripôle.<em>Thèse — Université de Bretagne Occidentale.</em></div>
+      <div class="src-item"><strong>Chagnoleau, J.-B. (2024)</strong>DES — extraction de métabolites secondaires.<em>Thèse — Université de Montpellier.</em></div>
+      <div class="src-item"><strong>Pharmacopée Européenne (11e éd.)</strong>Monographie : Huiles essentielles.<em>EDQM, Conseil de l'Europe.</em></div>
+      <div class="src-item"><strong>Baser &amp; Buchbauer (2010)</strong>Handbook of Essential Oils.<em>CRC Press.</em></div>
+    </div>
+    <div>
+      <div class="src-sec-title">Données &amp; diagrammes</div>
+      <div class="src-item"><strong>NIST Chemistry WebBook</strong>Données thermodynamiques · Pressions de vapeur.<em>webbook.nist.gov</em></div>
+      <div class="src-item"><strong>Adams, R.P. (2007)</strong>Identification of Essential Oil Components by GC/MS.<em>Allured Publishing.</em></div>
+      <div class="src-item"><strong>Diagramme de phase CO₂</strong>T<sub>c</sub> = 31,1°C · P<sub>c</sub> = 73,8 bar.<em>CRC Handbook of Chemistry and Physics.</em></div>
+      <div class="src-item"><strong>Structures moléculaires</strong>PubChem NLM — National Library of Medicine.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Scroll animation
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in-view'); });
+}, { threshold: 0.15 });
+document.querySelectorAll('.slide').forEach(s => observer.observe(s));
+
+// Keyboard navigation
+const slides = Array.from(document.querySelectorAll('.slide'));
+let cur = 0;
+const slideObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting && e.intersectionRatio > 0.5) cur = slides.indexOf(e.target); });
+}, { threshold: 0.5 });
+slides.forEach(s => slideObs.observe(s));
+
+document.addEventListener('keydown', e => {
+  if(['ArrowDown','ArrowRight',' ','PageDown'].includes(e.key)) {
+    e.preventDefault();
+    cur = Math.min(cur+1, slides.length-1);
+    slides[cur].scrollIntoView({behavior:'smooth'});
+  }
+  if(['ArrowUp','ArrowLeft','PageUp'].includes(e.key)) {
+    e.preventDefault();
+    cur = Math.max(cur-1, 0);
+    slides[cur].scrollIntoView({behavior:'smooth'});
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soumeya GHAROUAT | Portfolio Chimie & Digital</title>
+    <style>
+        :root {
+            --primary: #1a365d; /* Bleu nuit pro */
+            --accent: #2d3748; /* Anthracite */
+            --success: #38a169; /* Vert émeraude (Maxwell/Stabilité) */
+            --light: #f7fafc;
+            --text: #2d3748;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: var(--light); color: var(--text); line-height: 1.6; }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #2a4365 100%);
+            color: white;
+            padding: 80px 20px;
+            text-align: center;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0% 100%);
+        }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+        
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: -80px; /* Effet de chevauchement moderne */
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover { transform: translateY(-10px); }
+        .card h3 { color: var(--primary); margin-bottom: 15px; font-size: 1.4rem; }
+        .card p { font-size: 0.95rem; color: #4a5568; margin-bottom: 20px; flex-grow: 1; }
+
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        
+        .btn {
+            padding: 10px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+
+        .btn-main { background: var(--primary); color: white; border: 1px solid var(--primary); }
+        .btn-main:hover { background: #2a4365; }
+        
+        .btn-outline { border: 1.5px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+
+        .tag {
+            display: inline-block;
+            background: #ebf8ff;
+            color: #2b6cb0;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Soumeya GHAROUAT</h1>
+    <p>Chimie des Matériaux & Modélisation Numérique</p>
+</header>
+
+<div class="container">
+    <div class="project-grid">
+        
+        <div class="card">
+            <span class="tag">Python • Streamlit • Thermo</span>
+            <h3>Isothermes de Van der Waals</h3>
+            <p>Application interactive résolvant l'équation d'état des gaz réels et appliquant la construction de Maxwell pour modéliser les transitions de phase.</p>
+            <div class="btn-group">
+                <a href="https://projet-thermo-vdw-ihusym2s37yx228gzyczej.streamlit.app/" target="_blank" class="btn btn-main">Tester l'Appli Live</a>
+                <a href="assets/pdf/GHAROUAT_SALHI_VanDerWaals.pdf" class="btn btn-outline">Fiche Technique (PDF)</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <span class="tag">Analyse • Procédés</span>
+            <h3>Méthodes d'Extraction</h3>
+            <p>Étude comparative de l'intégrité moléculaire des huiles essentielles : Distillation traditionnelle vs Extraction CO2 Supercritique.</p>
+            <div class="btn-group">
+                <a href="projects/extraction/index.html" class="btn btn-main">Consulter l'Étude</a>
+            </div>
+        </div>
+
+        <div class="card">
+            <span class="tag">Formulation • Soutenance</span>
+            <h3>Étude Formulaire</h3>
+            <p>Analyse de la stabilité des émulsions et comportement des tensioactifs. Présentation complète des résultats expérimentaux.</p>
+            <div class="btn-group">
+                <a href="assets/pdf/diapo-formulation.pdf" class="btn btn-main">Voir la Diapo</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<footer style="text-align: center; padding: 60px; color: #718096; font-size: 0.9rem;">
+    &copy; 2026 Soumeya Gharouat | Portfolio Professionnel
+</footer>
+
+</body>
+</html>
